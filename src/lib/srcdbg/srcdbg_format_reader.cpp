@@ -61,10 +61,11 @@ static bool read_field(
 	T * & var,                      // [out] Next value to read
 	const std::vector<u8> & data,   // [in] Reference to beginning of data
 	std::size_t & i,                // [in/out] Current index into data to read from
-	std::string & error)            // [out] Error text if there was a problem reading
+	std::string & error,            // [out] Error text if there was a problem reading
+	const char * srcdbg_path)		// [in] Path to srcdbg MDI file being read
 {
 	std::size_t new_index;
-	if (!checked_add(i, sizeof(T), new_index, error))
+	if (!checked_add(i, sizeof(T), new_index, error, srcdbg_path))
 	{
 		return false;
 	}
@@ -174,7 +175,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 
 	std::size_t i = 0;
 	mame_debug_info_simple_header * header;
-	if (!read_field<mame_debug_info_simple_header>(header, data, i, error) ||
+	if (!read_field<mame_debug_info_simple_header>(header, data, i, error, srcdbg_path) ||
 		!callback.on_read_simp_header(*header))
 	{
 		return false;
@@ -319,7 +320,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	for (u32 line_map_idx = 0; line_map_idx < header->num_line_mappings; line_map_idx++)
 	{
 		srcdbg_line_mapping * line_map;
-		if (!read_field<srcdbg_line_mapping>(line_map, data, i, error))
+		if (!read_field<srcdbg_line_mapping>(line_map, data, i, error, srcdbg_path))
 		{
 			return false;
 		}
@@ -376,7 +377,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	for (u32 global_fixed_idx = 0; global_fixed_idx < header->num_global_fixed_symbol_values; global_fixed_idx++)
 	{
 		global_fixed_symbol_value * value;
-		if (!read_field<global_fixed_symbol_value>(value, data, i, error))
+		if (!read_field<global_fixed_symbol_value>(value, data, i, error, srcdbg_path))
 		{
 			return false;
 		}
@@ -408,7 +409,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	{
 		local_fixed_symbol_value * value;
 		std::size_t value_start_idx = i;
-		if (!read_field<local_fixed_symbol_value>(value, data, i, error))
+		if (!read_field<local_fixed_symbol_value>(value, data, i, error, srcdbg_path))
 		{
 			return false;
 		}
@@ -430,7 +431,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 		for (u32 idx = 0; idx < value->num_address_ranges; idx++)
 		{
 			local_fixed_address_range * range;
-			if (!read_field<local_fixed_address_range>(range, data, i, error))
+			if (!read_field<local_fixed_address_range>(range, data, i, error, srcdbg_path))
 			{
 				return false;
 			}
@@ -468,7 +469,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	{
 		local_relative_symbol_value * value;
 		std::size_t value_start_idx = i;
-		if (!read_field<local_relative_symbol_value>(value, data, i, error))
+		if (!read_field<local_relative_symbol_value>(value, data, i, error, srcdbg_path))
 		{
 			return false;
 		}
@@ -490,7 +491,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 		for (u32 idx = 0; idx < value->num_local_relative_eval_rules; idx++)
 		{
 			local_relative_eval_rule * rule;
-			if (!read_field<local_relative_eval_rule>(rule, data, i, error))
+			if (!read_field<local_relative_eval_rule>(rule, data, i, error, srcdbg_path))
 			{
 				return false;
 			}
