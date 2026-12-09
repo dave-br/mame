@@ -200,7 +200,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported source_file_paths_size=%d", srcdbg_path, header->source_file_paths_size);
 		return false;
 	}
-	if (data[first_line_mapping - 1] != '\0')
+	if (header->source_file_paths_size > 0 && data[first_line_mapping - 1] != '\0')
 	{
 		srcdbg_sprintf(error, "Error reading file\n%s\n\nnull terminator missing at end of last source file", srcdbg_path);
 		return false;
