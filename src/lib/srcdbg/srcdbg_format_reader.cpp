@@ -214,8 +214,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	{
 		return false;
 	}
-	if (data.size() < after_symbol_names ||
-		(header->symbol_names_size > 0 && data.size() <= after_symbol_names))
+	if (data.size() < after_symbol_names)
 	{
 		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported symbol_names_size=%d", srcdbg_path, header->symbol_names_size);
 		return false;
