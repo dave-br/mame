@@ -30,11 +30,11 @@
 
 static constexpr char OVERFLOW_ERROR[] = "Section sizes in the header exceed maximum allowable file size.";
 
-static bool checked_add(std::size_t a, std::size_t b, std::size_t & result, std::string & error)
+static bool checked_add(std::size_t a, std::size_t b, std::size_t & result, std::string & error, const char * srcdbg_path)
 {
     if (b > std::numeric_limits<std::size_t>::max() - a)
 	{
-		error = OVERFLOW_ERROR;
+		srcdbg_sprintf(error, "Error reading file\n%s\n\n%s", srcdbg_path, OVERFLOW_ERROR);
         return false;
 	}
 
@@ -42,11 +42,11 @@ static bool checked_add(std::size_t a, std::size_t b, std::size_t & result, std:
     return true;
 }
 
-bool checked_mul(std::size_t a, std::size_t b, std::size_t & result, std::string & error)
+bool checked_mul(std::size_t a, std::size_t b, std::size_t & result, std::string & error, const char * srcdbg_path)
 {
     if (a != 0 && b > std::numeric_limits<std::size_t>::max() / a)
 	{
-		error = OVERFLOW_ERROR;
+		srcdbg_sprintf(error, "Error reading file\n%s\n\n%s", srcdbg_path, OVERFLOW_ERROR);
         return false;
 	}
 
@@ -190,7 +190,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	// ** Validate some sizes and null terminators **
 
 	size_t first_line_mapping;
-	if (!checked_add(i, header->source_file_paths_size, first_line_mapping, error))
+	if (!checked_add(i, header->source_file_paths_size, first_line_mapping, error, srcdbg_path))
 	{
 		return false;
 	}
@@ -208,9 +208,14 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	std::size_t line_mapping_bytes;
 	std::size_t first_symbol_name;
 	std::size_t after_symbol_names;
-	if (!checked_mul(header->num_line_mappings, sizeof(srcdbg_line_mapping), line_mapping_bytes, error) ||
-		!checked_add(first_line_mapping, line_mapping_bytes, first_symbol_name, error) ||
-		!checked_add(first_symbol_name, header->symbol_names_size, after_symbol_names, error))
+	if (!checked_mul(
+			header->num_line_mappings,
+			sizeof(srcdbg_line_mapping),
+			line_mapping_bytes,
+			error,
+			srcdbg_path) ||
+		!checked_add(first_line_mapping, line_mapping_bytes, first_symbol_name, error, srcdbg_path) ||
+		!checked_add(first_symbol_name, header->symbol_names_size, after_symbol_names, error, srcdbg_path))
 	{
 		return false;
 	}
@@ -231,8 +236,18 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 
 	std::size_t global_fixed_symbol_bytes;
 	std::size_t after_global_fixed_symbol_values;
-	if (!checked_mul(header->num_global_fixed_symbol_values, sizeof(global_fixed_symbol_value), global_fixed_symbol_bytes, error) ||
-		!checked_add(after_symbol_names, global_fixed_symbol_bytes, after_global_fixed_symbol_values, error))
+	if (!checked_mul(
+			header->num_global_fixed_symbol_values,
+			sizeof(global_fixed_symbol_value),
+			global_fixed_symbol_bytes,
+			error,
+			srcdbg_path) ||
+		!checked_add(
+			after_symbol_names,
+			global_fixed_symbol_bytes,
+			after_global_fixed_symbol_values,
+			error,
+			srcdbg_path))
 	{
 		return false;
 	}
@@ -243,7 +258,12 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	}
 
 	std::size_t after_local_fixed_symbol_values;
-	if (!checked_add(after_global_fixed_symbol_values, header->local_fixed_symbol_values_size, after_local_fixed_symbol_values, error))
+	if (!checked_add(
+			after_global_fixed_symbol_values,
+			header->local_fixed_symbol_values_size,
+			after_local_fixed_symbol_values,
+			error,
+			srcdbg_path))
 	{
 		return false;
 	}
@@ -254,7 +274,12 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	}
 
 	std::size_t after_local_relative_symbol_values;
-	if (!checked_add(after_local_fixed_symbol_values, header->local_relative_symbol_values_size, after_local_relative_symbol_values, error))
+	if (!checked_add(
+			after_local_fixed_symbol_values,
+			header->local_relative_symbol_values_size,
+			after_local_relative_symbol_values,
+			error,
+			srcdbg_path))
 	{
 		return false;
 	}
@@ -387,6 +412,11 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 		{
 			return false;
 		}
+		if (i > after_local_fixed_symbol_values)
+		{
+			srcdbg_sprintf(error, "Error reading file\n%s\n\nA local fixed symbol extends beyond the size of the local fixed symbol section.", srcdbg_path);
+			return false;
+		}
 
 		value->symbol_name_index = from_little_endian32(value->symbol_name_index);
 		value->num_address_ranges = from_little_endian32(value->num_address_ranges);
@@ -404,6 +434,11 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 			{
 				return false;
 			}
+			if (i > after_local_fixed_symbol_values)
+			{
+				srcdbg_sprintf(error, "Error reading file\n%s\n\nA local fixed symbol's address range extends beyond the size of the local fixed symbol section.", srcdbg_path);
+				return false;
+			}
 			range->range.address_first = from_little_endian16(range->range.address_first);
 			range->range.address_last = from_little_endian16(range->range.address_last);
 			range->symbol_value = from_little_endian32(range->symbol_value);
@@ -414,6 +449,12 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 		{
 			return false;
 		}
+	}
+
+	if (i > after_local_fixed_symbol_values)
+	{
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nThe local fixed symbol section size exceeded the size stated in the header by %d bytes.", srcdbg_path, i - after_local_fixed_symbol_values);
+		return false;
 	}
 
 	if (!callback.end_read_local_fixed_symbol_values())
@@ -429,6 +470,11 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 		std::size_t value_start_idx = i;
 		if (!read_field<local_relative_symbol_value>(value, data, i, error))
 		{
+			return false;
+		}
+		if (i > after_local_relative_symbol_values)
+		{
+			srcdbg_sprintf(error, "Error reading file\n%s\n\nA local relative symbol extends beyond the size of the local relative symbol section.", srcdbg_path);
 			return false;
 		}
 
@@ -448,6 +494,11 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 			{
 				return false;
 			}
+			if (i > after_local_relative_symbol_values)
+			{
+				srcdbg_sprintf(error, "Error reading file\n%s\n\nA local relative symbol's evaluation rules extend beyond the size of the local relative symbol section.", srcdbg_path);
+				return false;
+			}
 
 			rule->range.address_first = from_little_endian16(rule->range.address_first);
 			rule->range.address_last = from_little_endian16(rule->range.address_last);
@@ -458,6 +509,12 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 		{
 			return false;
 		}
+	}
+
+	if (i > after_local_relative_symbol_values)
+	{
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nThe local relative symbol section size exceeded the size stated in the header by %d bytes.", srcdbg_path, i - after_local_relative_symbol_values);
+		return false;
 	}
 
 	if (!callback.end_read_local_relative_symbol_values())
