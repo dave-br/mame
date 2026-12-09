@@ -24,14 +24,17 @@
 #include <system_error>
 #include <limits>
 
+
 // Helpers to do overflow-checked arithmetic with
 // (untrusted) values that appear in MDI files 
+
+static constexpr char OVERFLOW_ERROR[] = "Section sizes in the header exceed maximum allowable file size.";
 
 static bool checked_add(std::size_t a, std::size_t b, std::size_t & result, std::string & error)
 {
     if (b > std::numeric_limits<std::size_t>::max() - a)
 	{
-		srcdbg_sprintf(error, "File offsets exceeded maximum allowable size.");
+		error = OVERFLOW_ERROR;
         return false;
 	}
 
@@ -43,7 +46,7 @@ bool checked_mul(std::size_t a, std::size_t b, std::size_t & result, std::string
 {
     if (a != 0 && b > std::numeric_limits<std::size_t>::max() / a)
 	{
-		srcdbg_sprintf(error, "File offsets exceeded maximum allowable size.");
+		error = OVERFLOW_ERROR;
         return false;
 	}
 
@@ -211,7 +214,8 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	{
 		return false;
 	}
-	if (data.size() <= after_symbol_names)	// TODO: check no false positives on mdi without any symbols
+	if (data.size() < after_symbol_names ||
+		(header->symbol_names_size > 0 && data.size() <= after_symbol_names))
 	{
 		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported symbol_names_size=%d", srcdbg_path, header->symbol_names_size);
 		return false;
@@ -379,7 +383,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	while (i < after_local_fixed_symbol_values)
 	{
 		local_fixed_symbol_value * value;
-		u32 value_start_idx = i;
+		std::size_t value_start_idx = i;
 		if (!read_field<local_fixed_symbol_value>(value, data, i, error))
 		{
 			return false;
@@ -423,7 +427,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	while (i < after_local_relative_symbol_values)
 	{
 		local_relative_symbol_value * value;
-		u32 value_start_idx = i;
+		std::size_t value_start_idx = i;
 		if (!read_field<local_relative_symbol_value>(value, data, i, error))
 		{
 			return false;
