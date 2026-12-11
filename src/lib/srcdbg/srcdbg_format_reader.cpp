@@ -113,6 +113,12 @@ bool srcdbg_format_header_read(const char * srcdbg_path, srcdbg_format & format,
 	fclose(file);
 	file = nullptr;
 
+	if (strncmp(header.magic, "MDbI", 4) != 0)
+	{
+		srcdbg_sprintf(error, "Error while reading header from file\n%s\n\nThis appears not to be a MAME Debugging Information file, as it does not begin with the characters 'MDbI'", srcdbg_path);
+		return false;
+	}
+
 	if (strncmp(header.type, "simp", 4) != 0)
 	{
 		srcdbg_sprintf(error, "Error while reading header from file\n%s\n\nOnly type 'simp' is currently supported", srcdbg_path);
