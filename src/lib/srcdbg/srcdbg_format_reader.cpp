@@ -71,7 +71,7 @@ static bool read_field(
 	}
 	if (data.size() < new_index)
 	{
-		srcdbg_sprintf(error, "File ended prematurely while reading next field of size %d", sizeof(T));
+		srcdbg_sprintf(error, "File ended prematurely while reading next field of size %zu", sizeof(T));
 		return false;
 	}
 
@@ -203,7 +203,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	}
 	if (data.size() <= first_line_mapping - 1)
 	{
-		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported source_file_paths_size=%d", srcdbg_path, header->source_file_paths_size);
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported source_file_paths_size=%u", srcdbg_path, header->source_file_paths_size);
 		return false;
 	}
 	if (header->source_file_paths_size > 0 && data[first_line_mapping - 1] != '\0')
@@ -228,7 +228,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	}
 	if (data.size() < after_symbol_names)
 	{
-		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported symbol_names_size=%d", srcdbg_path, header->symbol_names_size);
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported symbol_names_size=%u", srcdbg_path, header->symbol_names_size);
 		return false;
 	}
 
@@ -260,7 +260,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	}
 	if (data.size() < after_global_fixed_symbol_values)
 	{
-		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported num_global_fixed_symbol_values=%d", srcdbg_path, header->num_global_fixed_symbol_values);
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported num_global_fixed_symbol_values=%u", srcdbg_path, header->num_global_fixed_symbol_values);
 		return false;
 	}
 
@@ -276,7 +276,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	}
 	if (data.size() < after_local_fixed_symbol_values)
 	{
-		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported local_fixed_symbol_values_size=%d", srcdbg_path, header->local_fixed_symbol_values_size);
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile too small to contain reported local_fixed_symbol_values_size=%u", srcdbg_path, header->local_fixed_symbol_values_size);
 		return false;
 	}
 
@@ -292,7 +292,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 	}
 	if (data.size() != after_local_relative_symbol_values)
 	{
-		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile size (%d) not an exact match to the sum of section sizes reported in header", srcdbg_path, data.size());
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nFile size (%zu) not an exact match to the sum of section sizes reported in header", srcdbg_path, data.size());
 		return false;
 	}
 
@@ -338,7 +338,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 
 		if (line_map->source_file_index >= source_index)
 		{
-			srcdbg_sprintf(error, "Error reading file\n%s\n\nInvalid source_file_index encountered in line map: %d", srcdbg_path, line_map->source_file_index);
+			srcdbg_sprintf(error, "Error reading file\n%s\n\nInvalid source_file_index encountered in line map: %u", srcdbg_path, line_map->source_file_index);
 			return false;
 		}
 
@@ -394,7 +394,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 
 		if (value->symbol_name_index >= symbol_index)
 		{
-			srcdbg_sprintf(error, "Error reading file\n%s\n\nInvalid symbol_name_index encountered in global_fixed_symbol_value: %d", srcdbg_path, value->symbol_name_index);
+			srcdbg_sprintf(error, "Error reading file\n%s\n\nInvalid symbol_name_index encountered in global_fixed_symbol_value: %u", srcdbg_path, value->symbol_name_index);
 			return false;
 		}
 
@@ -430,7 +430,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 
 		if (value->symbol_name_index >= symbol_index)
 		{
-			srcdbg_sprintf(error, "Error reading file\n%s\n\nInvalid symbol_name_index encountered in local_fixed_symbol_value: %d", srcdbg_path, value->symbol_name_index);
+			srcdbg_sprintf(error, "Error reading file\n%s\n\nInvalid symbol_name_index encountered in local_fixed_symbol_value: %u", srcdbg_path, value->symbol_name_index);
 			return false;
 		}
 
@@ -460,7 +460,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 
 	if (i > after_local_fixed_symbol_values)
 	{
-		srcdbg_sprintf(error, "Error reading file\n%s\n\nThe local fixed symbol section size exceeded the size stated in the header by %d bytes.", srcdbg_path, i - after_local_fixed_symbol_values);
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nThe local fixed symbol section size exceeded the size stated in the header by %zu bytes.", srcdbg_path, i - after_local_fixed_symbol_values);
 		return false;
 	}
 
@@ -490,7 +490,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 
 		if (value->symbol_name_index >= symbol_index)
 		{
-			srcdbg_sprintf(error, "Error reading file\n%s\n\nInvalid symbol_name_index encountered in local_relative_symbol_value: %d", srcdbg_path, value->symbol_name_index);
+			srcdbg_sprintf(error, "Error reading file\n%s\n\nInvalid symbol_name_index encountered in local_relative_symbol_value: %u", srcdbg_path, value->symbol_name_index);
 			return false;
 		}
 
@@ -520,7 +520,7 @@ bool srcdbg_format_simp_read(const char * srcdbg_path, srcdbg_format_reader_call
 
 	if (i > after_local_relative_symbol_values)
 	{
-		srcdbg_sprintf(error, "Error reading file\n%s\n\nThe local relative symbol section size exceeded the size stated in the header by %d bytes.", srcdbg_path, i - after_local_relative_symbol_values);
+		srcdbg_sprintf(error, "Error reading file\n%s\n\nThe local relative symbol section size exceeded the size stated in the header by %zu bytes.", srcdbg_path, i - after_local_relative_symbol_values);
 		return false;
 	}
 
