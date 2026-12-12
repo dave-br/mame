@@ -251,67 +251,20 @@ int srcdbg_simple_generator::add_global_fixed_symbol(const char * symbol_name, i
 	return MAME_SRCDBG_E_SUCCESS;
 }
 
-int srcdbg_simple_generator::add_local_fixed_symbol(const char * symbol_name, unsigned short address_first, unsigned short address_last, int symbol_value, unsigned int symbol_flags)
+std::vector<local_fixed>::iterator srcdbg_simple_generator::find_local_fixed_symbol(unsigned int symbol_name_index)
 {
-	local_fixed * entry_ptr;
-	local_fixed local;
-	local.symbol_name_index = find_or_push_back(m_symbol_names, symbol_name, m_header.symbol_names_size);
-	auto entry = std::find_if(
+	return std::find_if(
 		m_local_fixed_symbol_values.begin(),
 		m_local_fixed_symbol_values.end(),
-		[&](const local_fixed_symbol_value & elem) { return elem.symbol_name_index == local.symbol_name_index;});
-	if (entry == m_local_fixed_symbol_values.end())
-	{
-		local.num_address_ranges = 0;
-		m_local_fixed_symbol_values.push_back(local);
-		entry_ptr = &m_local_fixed_symbol_values[m_local_fixed_symbol_values.size() - 1];
-		m_header.local_fixed_symbol_values_size += sizeof(local_fixed_symbol_value);
-	}
-	else
-	{
-		entry_ptr = &(*entry);
-	}
-
-	local_fixed_address_range range;
-	range.range.address_first = address_first;
-	range.range.address_last = address_last;
-	range.symbol_value = symbol_value;
-	range.symbol_flags = symbol_flags;
-	entry_ptr->m_ranges.push_back(range);
-	m_header.local_fixed_symbol_values_size += sizeof(range);
-	entry_ptr->num_address_ranges++;
-	return MAME_SRCDBG_E_SUCCESS;
+		[&](const local_fixed_symbol_value & elem) { return elem.symbol_name_index == symbol_name_index;});
 }
 
-int srcdbg_simple_generator::add_local_relative_symbol(const char * symbol_name, unsigned short address_first, unsigned short address_last, unsigned char reg, int reg_offset)
+std::vector<local_relative>::iterator srcdbg_simple_generator::find_local_relative_symbol(unsigned int symbol_name_index)
 {
-	local_relative * entry_ptr;
-	local_relative local;
-	local.symbol_name_index = find_or_push_back(m_symbol_names, symbol_name, m_header.symbol_names_size);
-	auto entry = std::find_if(
+	return std::find_if(
 		m_local_relative_symbol_values.begin(),
 		m_local_relative_symbol_values.end(),
-		[&](const local_relative_symbol_value & elem) { return elem.symbol_name_index == local.symbol_name_index;});
-	if (entry == m_local_relative_symbol_values.end())
-	{
-		local.num_local_relative_eval_rules = 0;
-		m_local_relative_symbol_values.push_back(local);
-		entry_ptr = &m_local_relative_symbol_values[m_local_relative_symbol_values.size() - 1];
-		m_header.local_relative_symbol_values_size += sizeof(local_relative_symbol_value);
-	}
-	else
-	{
-		entry_ptr = &(*entry);
-	}
-	local_relative_eval_rule value;
-	value.range.address_first = address_first;
-	value.range.address_last = address_last;
-	value.reg = reg;
-	value.reg_offset = reg_offset;
-	entry_ptr->m_values.push_back(value);
-	m_header.local_relative_symbol_values_size += sizeof(value);
-	entry_ptr->num_local_relative_eval_rules++;
-	return MAME_SRCDBG_E_SUCCESS;
+		[&](const local_relative_symbol_value & elem) { return elem.symbol_name_index == symbol_name_index;});
 }
 
 // Helper to detect if two ranges overlap.  It is assumed first1 <= last1 and first2 <= last2.
@@ -323,8 +276,8 @@ static bool range_overlaps(unsigned short first1, unsigned short last1, unsigned
 int srcdbg_simple_generator::check_local_overlaps(
 	unsigned short address_first,
 	unsigned short address_last,
-	std::vector<local_fixed_address_range> * local_fixed_address_ranges,
-	std::vector<local_relative_eval_rule> * local_relative_eval_rules)
+	const std::vector<local_fixed_address_range> * local_fixed_address_ranges,
+	const std::vector<local_relative_eval_rule> * local_relative_eval_rules)
 {
 	if (local_fixed_address_ranges != nullptr)
 	{
@@ -348,6 +301,86 @@ int srcdbg_simple_generator::check_local_overlaps(
 		}
 	}
 
+	return MAME_SRCDBG_E_SUCCESS;
+}
+
+int srcdbg_simple_generator::add_local_fixed_symbol(const char * symbol_name, unsigned short address_first, unsigned short address_last, int symbol_value, unsigned int symbol_flags)
+{
+	local_fixed * entry_ptr;
+	local_fixed local;
+	local.symbol_name_index = find_or_push_back(m_symbol_names, symbol_name, m_header.symbol_names_size);
+	auto entry = find_local_fixed_symbol(local.symbol_name_index);
+	if (entry == m_local_fixed_symbol_values.end())
+	{
+		local.num_address_ranges = 0;
+		m_local_fixed_symbol_values.push_back(local);
+		entry_ptr = &m_local_fixed_symbol_values[m_local_fixed_symbol_values.size() - 1];
+		m_header.local_fixed_symbol_values_size += sizeof(local_fixed_symbol_value);
+	}
+	else
+	{
+		entry_ptr = &(*entry);
+	}
+
+	// Verify specified range does not overlap with any other local fixed or local relative
+	// with the same name
+	auto entry_relative = find_local_relative_symbol(local.symbol_name_index);
+	int ret = check_local_overlaps(
+		address_first,
+		address_last,
+		&entry_ptr->m_ranges,
+		entry_relative == m_local_relative_symbol_values.end() ? nullptr : &entry_relative.base()->m_values);
+	if (ret != MAME_SRCDBG_E_SUCCESS)
+		return ret;
+
+	local_fixed_address_range range;
+	range.range.address_first = address_first;
+	range.range.address_last = address_last;
+	range.symbol_value = symbol_value;
+	range.symbol_flags = symbol_flags;
+	entry_ptr->m_ranges.push_back(range);
+	m_header.local_fixed_symbol_values_size += sizeof(range);
+	entry_ptr->num_address_ranges++;
+	return MAME_SRCDBG_E_SUCCESS;
+}
+
+int srcdbg_simple_generator::add_local_relative_symbol(const char * symbol_name, unsigned short address_first, unsigned short address_last, unsigned char reg, int reg_offset)
+{
+	local_relative * entry_ptr;
+	local_relative local;
+	local.symbol_name_index = find_or_push_back(m_symbol_names, symbol_name, m_header.symbol_names_size);
+	auto entry = find_local_relative_symbol(local.symbol_name_index);
+	if (entry == m_local_relative_symbol_values.end())
+	{
+		local.num_local_relative_eval_rules = 0;
+		m_local_relative_symbol_values.push_back(local);
+		entry_ptr = &m_local_relative_symbol_values[m_local_relative_symbol_values.size() - 1];
+		m_header.local_relative_symbol_values_size += sizeof(local_relative_symbol_value);
+	}
+	else
+	{
+		entry_ptr = &(*entry);
+	}
+
+	// Verify specified range does not overlap with any other local fixed or local relative
+	// with the same name
+	auto entry_fixed = find_local_fixed_symbol(local.symbol_name_index);
+	int ret = check_local_overlaps(
+		address_first,
+		address_last,
+		entry_fixed == m_local_fixed_symbol_values.end() ? nullptr : &entry_fixed.base()->m_ranges,
+		&entry_ptr->m_values);
+	if (ret != MAME_SRCDBG_E_SUCCESS)
+		return ret;
+
+	local_relative_eval_rule value;
+	value.range.address_first = address_first;
+	value.range.address_last = address_last;
+	value.reg = reg;
+	value.reg_offset = reg_offset;
+	entry_ptr->m_values.push_back(value);
+	m_header.local_relative_symbol_values_size += sizeof(value);
+	entry_ptr->num_local_relative_eval_rules++;
 	return MAME_SRCDBG_E_SUCCESS;
 }
 
