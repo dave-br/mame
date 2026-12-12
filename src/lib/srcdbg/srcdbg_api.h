@@ -93,14 +93,15 @@ extern "C" {
   Error codes
 **********************************************************************/
 
-#define MAME_SRCDBG_E_SUCCESS           0
-#define MAME_SRCDBG_E_OUTOFMEMORY       1
-#define MAME_SRCDBG_E_IMPORT_FAILED     2
-#define MAME_SRCDBG_E_FOPEN_ERROR       3
-#define MAME_SRCDBG_E_FWRITE_ERROR      4
-#define MAME_SRCDBG_E_FCLOSE_ERROR      5
-#define MAME_SRCDBG_E_INVALID_SRC_IDX   6
-#define MAME_SRCDBG_E_EXCEPTION         7
+#define MAME_SRCDBG_E_SUCCESS           	0
+#define MAME_SRCDBG_E_OUTOFMEMORY       	1
+#define MAME_SRCDBG_E_IMPORT_FAILED     	2
+#define MAME_SRCDBG_E_FOPEN_ERROR       	3
+#define MAME_SRCDBG_E_FWRITE_ERROR      	4
+#define MAME_SRCDBG_E_FCLOSE_ERROR      	5
+#define MAME_SRCDBG_E_INVALID_SRC_IDX   	6
+#define MAME_SRCDBG_E_EXCEPTION         	7
+#define MAME_SRCDBG_E_LOCAL_RANGE_OVERLAP   8
 
 
 /*********************************************************************

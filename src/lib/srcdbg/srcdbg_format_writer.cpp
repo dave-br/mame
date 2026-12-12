@@ -314,6 +314,44 @@ int srcdbg_simple_generator::add_local_relative_symbol(const char * symbol_name,
 	return MAME_SRCDBG_E_SUCCESS;
 }
 
+// Helper to detect if two ranges overlap.  It is assumed first1 <= last1 and first2 <= last2.
+static bool range_overlaps(unsigned short first1, unsigned short last1, unsigned short first2, unsigned short last2)
+{
+	return !((last1 < first2) || (last2 < first1));
+}
+
+int srcdbg_simple_generator::check_local_overlaps(
+	unsigned short address_first,
+	unsigned short address_last,
+	std::vector<local_fixed_address_range> * local_fixed_address_ranges,
+	std::vector<local_relative_eval_rule> * local_relative_eval_rules)
+{
+	if (local_fixed_address_ranges != nullptr)
+	{
+		for (local_fixed_address_range range : *local_fixed_address_ranges)
+		{
+			if (range_overlaps(range.range.address_first, range.range.address_last, address_first, address_last))
+			{
+				return MAME_SRCDBG_E_LOCAL_RANGE_OVERLAP;
+			}
+		}
+	}
+
+	if (local_relative_eval_rules != nullptr)
+	{
+		for (local_relative_eval_rule rule : *local_relative_eval_rules)
+		{
+			if (range_overlaps(rule.range.address_first, rule.range.address_last, address_first, address_last))
+			{
+				return MAME_SRCDBG_E_LOCAL_RANGE_OVERLAP;
+			}
+		}
+	}
+
+	return MAME_SRCDBG_E_SUCCESS;
+}
+
+
 // Import a previously generated debugging information file into the file
 // we're currently writing
 int srcdbg_simple_generator::import(const char * srcdbg_file_path_to_import, short offset, char * error_details, unsigned int num_bytes_error_details)

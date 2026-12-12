@@ -77,6 +77,12 @@ public:
 	int close();
 
 private:
+	int check_local_overlaps(
+		unsigned short address_first,
+		unsigned short address_last,
+		std::vector<local_fixed_address_range> * local_fixed_address_ranges,
+		std::vector<local_relative_eval_rule> * local_relative_eval_rules);
+
 	FILE *                                 m_output;
 	mame_debug_info_simple_header          m_header;
 	std::vector<std::string>               m_source_file_paths;
