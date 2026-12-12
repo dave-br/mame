@@ -183,7 +183,7 @@ typedef struct
 	unsigned int num_address_ranges;
 
 	/* PC address ranges (scopes), with the corresponding values, for this symbol */
-	local_fixed_address_range local_fixed_address_ranges[0];   /* Actual array length should be num_address_ranges */
+	local_fixed_address_range local_fixed_address_ranges[1];   /* Actual array length should be num_address_ranges */
 } local_fixed_symbol_value;
 
 
@@ -218,7 +218,7 @@ typedef struct
 	unsigned int num_local_relative_eval_rules;
 
 	/* Evaluation rules for calculating this symbol's values */
-	local_relative_eval_rule local_relative_eval_rules[0];     /* Actual array length should be num_local_relative_eval_rules */
+	local_relative_eval_rule local_relative_eval_rules[1];     /* Actual array length should be num_local_relative_eval_rules */
 } local_relative_symbol_value;
 
 #pragma pack(pop)
