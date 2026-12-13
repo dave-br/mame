@@ -22,18 +22,18 @@
 // Like sprintf, but for std::string
 void srcdbg_sprintf(std::string & out, const char * format, ...)
 {
-    va_list vaArgs;
-    va_start(vaArgs, format);
+	va_list vaArgs;
+	va_start(vaArgs, format);
 
-    // one pass to get the size, using a copy of the arg array
-    va_list vaArgsCopy;
-    va_copy(vaArgsCopy, vaArgs);
-    const int length = std::vsnprintf(nullptr, 0, format, vaArgsCopy);
-    va_end(vaArgsCopy);
+	// one pass to get the size, using a copy of the arg array
+	va_list vaArgsCopy;
+	va_copy(vaArgsCopy, vaArgs);
+	const int length = std::vsnprintf(nullptr, 0, format, vaArgsCopy);
+	va_end(vaArgsCopy);
 
-    // second pass to generate the actual formatted string
-    std::vector<char> chars(length + 1);
-    std::vsnprintf(chars.data(), chars.size(), format, vaArgs);
-    va_end(vaArgs);
-    out = std::string(chars.data(), length); 
+	// second pass to generate the actual formatted string
+	std::vector<char> chars(length + 1);
+	std::vsnprintf(chars.data(), chars.size(), format, vaArgs);
+	va_end(vaArgs);
+	out = std::string(chars.data(), length);
 }

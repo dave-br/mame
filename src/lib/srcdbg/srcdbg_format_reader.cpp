@@ -26,32 +26,32 @@
 
 
 // Helpers to do overflow-checked arithmetic with
-// (untrusted) values that appear in MDI files 
+// (untrusted) values that appear in MDI files
 
 static constexpr char OVERFLOW_ERROR[] = "Section sizes in the header exceed maximum allowable file size.";
 
 static bool checked_add(std::size_t a, std::size_t b, std::size_t & result, std::string & error, const char * srcdbg_path)
 {
-    if (b > std::numeric_limits<std::size_t>::max() - a)
+	if (b > std::numeric_limits<std::size_t>::max() - a)
 	{
 		srcdbg_sprintf(error, "Error reading file\n%s\n\n%s", srcdbg_path, OVERFLOW_ERROR);
-        return false;
+		return false;
 	}
 
-    result = a + b;
-    return true;
+	result = a + b;
+	return true;
 }
 
 bool checked_mul(std::size_t a, std::size_t b, std::size_t & result, std::string & error, const char * srcdbg_path)
 {
-    if (a != 0 && b > std::numeric_limits<std::size_t>::max() / a)
+	if (a != 0 && b > std::numeric_limits<std::size_t>::max() / a)
 	{
 		srcdbg_sprintf(error, "Error reading file\n%s\n\n%s", srcdbg_path, OVERFLOW_ERROR);
-        return false;
+		return false;
 	}
 
-    result = a * b;
-    return true;
+	result = a * b;
+	return true;
 }
 
 // Helper to read some bytes and advance the index.
@@ -62,7 +62,7 @@ static bool read_field(
 	const std::vector<u8> & data,   // [in] Reference to beginning of data
 	std::size_t & i,                // [in/out] Current index into data to read from
 	std::string & error,            // [out] Error text if there was a problem reading
-	const char * srcdbg_path)		// [in] Path to srcdbg MDI file being read
+	const char * srcdbg_path)       // [in] Path to srcdbg MDI file being read
 {
 	std::size_t new_index;
 	if (!checked_add(i, sizeof(T), new_index, error, srcdbg_path))

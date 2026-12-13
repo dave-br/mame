@@ -507,7 +507,7 @@ bool srcdbg_provider_simple::address_to_file_line (offs_t address, file_line & l
 	{
 		return false;
 	}
-	
+
 	guess--;
 	if (guess >= m_linemaps_by_address.cbegin() &&
 		guess->range.address_first <= address && address <= guess->range.address_last)

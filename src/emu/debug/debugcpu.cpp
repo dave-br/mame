@@ -1138,8 +1138,8 @@ void device_debug::wait_hook()
 
 void device_debug::clear_source_step_state()
 {
-    m_step_source_start.reset();
-    m_outs_encountered_return = false;
+	m_step_source_start.reset();
+	m_outs_encountered_return = false;
 }
 
 
@@ -2006,8 +2006,8 @@ void device_debug::reset_transient_flag()
 {
 	if (m_flags & DEBUG_FLAG_SOURCE_STEPPING)
 		clear_source_step_state();
-		
-	m_flags &= ~DEBUG_FLAG_TRANSIENT; 
+
+	m_flags &= ~DEBUG_FLAG_TRANSIENT;
 }
 
 

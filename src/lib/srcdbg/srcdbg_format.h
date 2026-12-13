@@ -48,17 +48,17 @@
     - No two line_mappings entries should have intersecting address ranges.
     - A symbol name may not appear in multiple global_fixed_symbol_values entries
     - A symbol name may appear in at most one entry of local_fixed_symbol_values[].
-		That entry may contain any number of local_fixed_address_ranges, provided
-		they are pairwise non-overlapping.
+        That entry may contain any number of local_fixed_address_ranges, provided
+        they are pairwise non-overlapping.
     - A symbol name may appear in at most one entry of local_relative_symbol_values[].
-		That entry may contain any number of local_relative_eval_rules, provided
-		they are pairwise non-overlapping.
-	- A symbol name may appear in both a local_fixed_symbol_values[] entry and a 
-		local_relative_symbol_values[] entry, so long as none of the local_fixed_address_ranges
-		from the former and local_relative_eval_rules from the latter overlap.
-	- Within the constraints of the above, a given symbol name may simultaneously appear in the
-		global_fixed_symbol_values[] list, the local_fixed_symbol_values[] list,
-		and the local_relative_symbol_values[] list
+        That entry may contain any number of local_relative_eval_rules, provided
+        they are pairwise non-overlapping.
+    - A symbol name may appear in both a local_fixed_symbol_values[] entry and a
+        local_relative_symbol_values[] entry, so long as none of the local_fixed_address_ranges
+        from the former and local_relative_eval_rules from the latter overlap.
+    - Within the constraints of the above, a given symbol name may simultaneously appear in the
+        global_fixed_symbol_values[] list, the local_fixed_symbol_values[] list,
+        and the local_relative_symbol_values[] list
     - There is no compiler padding in these structures
     - All integers use little-endian encoding.  Shorts are 16-bits and ints are 32-bits.
 */
