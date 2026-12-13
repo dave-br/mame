@@ -232,4 +232,4 @@ LIB_PUBLIC int mame_srcdbg_get_version_info(int * srcdbg_lib_major, int * srcdbg
 }
 #endif
 
-#endif /* MAME_SRCDBG_FORMAT_WRITER_H */
+#endif /* MAME_SRCDBG_API_H */
