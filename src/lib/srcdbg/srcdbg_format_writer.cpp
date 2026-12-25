@@ -141,14 +141,15 @@ bool writer_importer::on_read_local_fixed_symbol_value(const local_fixed_symbol_
 {
 	assert (value.symbol_name_index < m_symbol_names.size());
 	const char * sym_name = m_symbol_names[value.symbol_name_index].c_str();
+	const local_fixed_address_range * local_fixed_address_ranges = reinterpret_cast<const local_fixed_address_range *> ((&value) + 1);
 	for (u32 i = 0; i < value.num_address_ranges; i++)
 	{
 		m_gen.add_local_fixed_symbol(
 			sym_name,
-			value.local_fixed_address_ranges[i].range.address_first + m_offset,
-			value.local_fixed_address_ranges[i].range.address_last + m_offset,
-			value.local_fixed_address_ranges[i].symbol_value + m_offset,
-			value.local_fixed_address_ranges[i].symbol_flags);
+			local_fixed_address_ranges[i].range.address_first + m_offset,
+			local_fixed_address_ranges[i].range.address_last + m_offset,
+			local_fixed_address_ranges[i].symbol_value + m_offset,
+			local_fixed_address_ranges[i].symbol_flags);
 	}
 	return true;
 }
@@ -157,6 +158,7 @@ bool writer_importer::on_read_local_relative_symbol_value(const local_relative_s
 {
 	assert (value.symbol_name_index < m_symbol_names.size());
 	const char * sym_name = m_symbol_names[value.symbol_name_index].c_str();
+	
 	for (u32 i = 0; i < value.num_local_relative_eval_rules; i++)
 	{
 		m_gen.add_local_relative_symbol(
@@ -329,7 +331,7 @@ int srcdbg_simple_generator::add_local_fixed_symbol(const char * symbol_name, un
 		address_first,
 		address_last,
 		&entry_ptr->m_ranges,
-		entry_relative == m_local_relative_symbol_values.end() ? nullptr : &entry_relative.base()->m_values);
+		entry_relative == m_local_relative_symbol_values.end() ? nullptr : &entry_relative->m_values);
 	if (ret != MAME_SRCDBG_E_SUCCESS)
 		return ret;
 
