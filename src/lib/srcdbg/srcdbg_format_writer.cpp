@@ -158,15 +158,16 @@ bool writer_importer::on_read_local_relative_symbol_value(const local_relative_s
 {
 	assert (value.symbol_name_index < m_symbol_names.size());
 	const char * sym_name = m_symbol_names[value.symbol_name_index].c_str();
+	local_relative_eval_rule * local_relative_eval_rules = get_local_relative_eval_rules(value);
 	
 	for (u32 i = 0; i < value.num_local_relative_eval_rules; i++)
 	{
 		m_gen.add_local_relative_symbol(
 			sym_name,
-			value.local_relative_eval_rules[i].range.address_first + m_offset,
-			value.local_relative_eval_rules[i].range.address_last + m_offset,
-			value.local_relative_eval_rules[i].reg,
-			value.local_relative_eval_rules[i].reg_offset);
+			local_relative_eval_rules[i].range.address_first + m_offset,
+			local_relative_eval_rules[i].range.address_last + m_offset,
+			local_relative_eval_rules[i].reg,
+			local_relative_eval_rules[i].reg_offset);
 	}
 	return true;
 }
@@ -370,7 +371,7 @@ int srcdbg_simple_generator::add_local_relative_symbol(const char * symbol_name,
 	int ret = check_local_overlaps(
 		address_first,
 		address_last,
-		entry_fixed == m_local_fixed_symbol_values.end() ? nullptr : &entry_fixed.base()->m_ranges,
+		entry_fixed == m_local_fixed_symbol_values.end() ? nullptr : &entry_fixed->m_ranges,
 		&entry_ptr->m_values);
 	if (ret != MAME_SRCDBG_E_SUCCESS)
 		return ret;

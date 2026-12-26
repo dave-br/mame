@@ -269,7 +269,7 @@ bool srcdbg_import::on_read_local_fixed_symbol_value(const local_fixed_symbol_va
 bool srcdbg_import::on_read_local_relative_symbol_value(const local_relative_symbol_value & value)
 {
 	std::vector<local_relative_eval_rule> eval_rules;
-	const local_relative_eval_rule * local_relative_eval_rules = reinterpret_cast<const local_relative_eval_rule *>((&value) + 1);
+	local_relative_eval_rule * local_relative_eval_rules = get_local_relative_eval_rules(value);
 	for (u32 i = 0; i < value.num_local_relative_eval_rules; i++)
 	{
 		eval_rules.push_back(std::move(local_relative_eval_rules[i]));
